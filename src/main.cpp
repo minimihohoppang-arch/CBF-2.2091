@@ -748,3 +748,61 @@ $on_mod(Loaded) {
 	windowsSetup();
 #endif
 }
+#include <Geode/modify/MenuLayer.hpp>
+#include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
+#include <Geode/ui/Popup.hpp>
+
+class $modify(CBFUpdateMenuLayer, MenuLayer) {
+    struct Fields {
+        geode::async::TaskHolder<
+            geode::utils::web::WebResponse
+        > updateCheck;
+    };
+
+    bool init() {
+        if (!MenuLayer::init()) return false;
+
+        static bool checked = false;
+        if (checked) return true;
+        checked = true;
+
+        m_fields->updateCheck.spawn(
+            geode::utils::web::WebRequest()
+                .userAgent("CBF-22091")
+                .get("https://api.github.com/repos/minimihohoppang-arch/CBF-2.2091/releases/latest"),
+
+            [](geode::utils::web::WebResponse response) {
+                if (!response.ok()) return;
+
+                auto json = response.json();
+                if (!json.isOk()) return;
+                if (!json.unwrap().isObject()) return;
+
+                auto tag = json.unwrap()["tag_name"].asString();
+                if (!tag.isOk()) return;
+
+                auto version = geode::VersionInfo::parse(tag.unwrap());
+                if (!version.isOk()) return;
+
+                if (Mod::get()->getVersion() < version.unwrap()) {
+                    geode::createQuickPopup(
+                        "CBF Update Available!",
+                        "New version: " + tag.unwrap(),
+                        "Later",
+                        "Download",
+                        [](auto, bool download) {
+                            if (download) {
+                                geode::utils::web::openLinkInBrowser(
+                                    "https://github.com/minimihohoppang-arch/CBF-2.2091/releases/latest"
+                                );
+                            }
+                        }
+                    );
+                }
+            }
+        );
+
+        return true;
+    }
+};
