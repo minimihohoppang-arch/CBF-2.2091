@@ -1,4 +1,5 @@
 #include "includes.hpp"
+#include <Xinput.h>
 
 #include <cstdint>
 #include <atomic>
