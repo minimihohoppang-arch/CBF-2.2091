@@ -345,7 +345,16 @@ class $modify(GJBaseGameLayer) {
 				firstFrame = true;
 			}
 			else if (modifiedDelta > 0.0) buildStepQueue(stepCount);
-			else skipUpdate = true;
+			else {
+				// Inputs queued while the game is stopped after death must not
+				// carry over into the next attempt.
+				skipUpdate = true;
+				firstFrame = true;
+				inputVector.clear();
+				stepQueue.clear();
+				nextInput = EMPTY_INPUT;
+				pl->m_queuedButtons.clear();
+			}
 		}
 		else if (physicsBypass) stepCount = calculateStepCount(modifiedDelta, this->m_gameState.m_timeWarp, true); // disable physics bypass outside levels
 
