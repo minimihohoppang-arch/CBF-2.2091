@@ -1,3 +1,8 @@
+# v1.0.3 (2.2091 port)
+
+* Fixed most bugs from the original version.
+* Fixed inputs made during the death/respawn delay carrying over to the next attempt.
+
 # v1.5.0
 
 * Port to GD 2.2081
