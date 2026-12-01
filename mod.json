@@ -7,9 +7,9 @@
 		"ios": "2.2091"
 	},
 	"version": "v1.0.1",
-	"id": "syzzi.click_between_frames",
-	"name": "Click Between Frames",
-	"developer": "syzzi",
+	"id": "update22091ktmgdclick_between_frames",
+	"name": "Click Between Frames 2.2091 by KTMGD",
+	"developer": "KTMGD",
 	"description": "Allows inputs to register between frames.",
 	"incompatibilities": {
 		"zmx.cbf-lite": ">=1.0.0"
