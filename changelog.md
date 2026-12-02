@@ -1,3 +1,11 @@
+# v1.0.4 (2.2091 port)
+
+* Fixed several existing bugs.
+* Fully clear queued inputs on death, pause, end screens, and when CBF is disabled.
+* Preserve the game's existing run-validity result when saving progress.
+* Fix duplicate Linux inputs caused by registering the same device more than once.
+* Fix imprecise robot releases between frames.
+
 # v1.0.3 (2.2091 port)
 
 * Fixed most bugs from the original version.
