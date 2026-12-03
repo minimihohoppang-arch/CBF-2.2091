@@ -1,3 +1,9 @@
+# v1.0.5 (2.2091 port)
+
+* Preserve Android touch inputs made on the first frame after resuming.
+* Keep inputs queued when a frame has no physics steps.
+* Clamp late input timing to the current physics step to avoid invalid step lengths.
+
 # v1.0.4 (2.2091 port)
 
 * Fixed several existing bugs.
@@ -257,3 +263,4 @@ I want to say, for the record, that I tried to be as neutral as possible on issu
 # v1.0.0
 
 * Initial release
+

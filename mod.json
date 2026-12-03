@@ -6,7 +6,7 @@
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"version": "v1.0.4",
+	"version": "v1.0.5",
 	"id": "update22091ktmgdclick_between_frames",
 	"name": "Click Between Frames 2.2091 by KTMGD",
 	"developer": "KTMGD",
@@ -113,3 +113,4 @@
 		]
 	}
 }
+

@@ -95,8 +95,9 @@ void buildStepQueue(int stepCount) {
 		skipUpdate = true;
 		firstFrame = false;
 		lastFrameTime = currentFrameTime;
-		inputVector.clear();
-		// Do not replay buttons left in the game queue during a suspended frame.
+		// Inputs made after resuming belong to the next frame. Suspended-frame
+		// inputs have already been cleared by resetCbfInputQueue().
+		if (!linuxNative) inputVector.insert(inputVector.end(), playLayer->m_queuedButtons.begin(), playLayer->m_queuedButtons.end());
 		playLayer->m_queuedButtons.clear();
 		return;
 	}
@@ -105,6 +106,10 @@ void buildStepQueue(int stepCount) {
 	playLayer->m_queuedButtons.clear();
 
 	TimestampType deltaTime = currentFrameTime - lastFrameTime;
+	if (stepCount <= 0 || deltaTime <= 0.0) {
+		skipUpdate = true;
+		return;
+	}
 	TimestampType stepDelta = deltaTime / stepCount;
 
 	int inputIdx = 0;
@@ -114,8 +119,8 @@ void buildStepQueue(int stepCount) {
 			PlayerButtonCommand input = inputVector[inputIdx];
 			GEODE_ANDROID(input.m_timestamp /= androidFactor;)
 
-			if (input.m_timestamp - lastFrameTime < stepDelta * (i + 1)) { // if the next input in the vector happened on the current step, or if its the last step
-				double inputTime = fmod((input.m_timestamp - lastFrameTime), stepDelta) / stepDelta; // proportion of step elapsed at the time the input was made
+			if (input.m_timestamp < lastFrameTime + stepDelta * (i + 1)) { // process inputs in this step, including late inputs from a previous frame
+				double inputTime = std::clamp((input.m_timestamp - (lastFrameTime + stepDelta * i)) / stepDelta, 0.0, 1.0);
 				stepQueue.emplace_back(Step{ input, std::clamp(inputTime - elapsedTime, SMALLEST_FLOAT, 1.0), false });
 				elapsedTime = inputTime;
 				inputIdx++;
@@ -353,8 +358,9 @@ class $modify(GJBaseGameLayer) {
 
 			stepCount = calculateStepCount(modifiedDelta, timewarp, false);
 
-			if (cbfInputSuspended(pl) || modifiedDelta <= 0.0) resetCbfInputQueue(pl);
-			else buildStepQueue(stepCount);
+			if (cbfInputSuspended(pl)) resetCbfInputQueue(pl);
+			else if (modifiedDelta > 0.0 && stepCount > 0) buildStepQueue(stepCount);
+			else skipUpdate = true; // keep taps queued until a physics step can process them
 		}
 		else if (physicsBypass) stepCount = calculateStepCount(modifiedDelta, this->m_gameState.m_timeWarp, true); // disable physics bypass outside levels
 
@@ -815,3 +821,4 @@ class $modify(CBFUpdateMenuLayer, MenuLayer) {
         return true;
     }
 };
+
